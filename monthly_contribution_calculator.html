@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Monthly Contribution Calculator</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f5f4f0;
+      color: #1a1a18;
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 16px;
+      border: 0.5px solid rgba(0,0,0,0.12);
+      padding: 2rem;
+      width: 100%;
+      max-width: 640px;
+    }
+
+    h1 {
+      font-size: 18px;
+      font-weight: 500;
+      color: #1a1a18;
+      margin-bottom: 0.25rem;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: #888780;
+      margin-bottom: 1.75rem;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 1.5rem;
+    }
+
+    .metric {
+      background: #f5f4f0;
+      border-radius: 8px;
+      padding: 0.875rem;
+    }
+
+    .metric-label {
+      font-size: 12px;
+      color: #888780;
+      margin-bottom: 4px;
+    }
+
+    .metric-value {
+      font-size: 20px;
+      font-weight: 500;
+      color: #1a1a18;
+    }
+
+    .slider-group { margin-bottom: 1.25rem; }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .slider-label { font-size: 14px; color: #888780; }
+    .slider-value { font-size: 14px; font-weight: 500; color: #1a1a18; }
+
+    input[type=range] {
+      width: 100%;
+      height: 4px;
+      -webkit-appearance: none;
+      appearance: none;
+      background: #d3d1c7;
+      border-radius: 2px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #1a1a18;
+      cursor: pointer;
+    }
+
+    input[type=range]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #1a1a18;
+      cursor: pointer;
+      border: none;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      color: #888780;
+      align-items: center;
+    }
+
+    .legend-item { display: flex; align-items: center; gap: 5px; }
+
+    .legend-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .chart-wrapper {
+      position: relative;
+      width: 100%;
+      height: 280px;
+    }
+
+    .note {
+      margin-top: 1.25rem;
+      padding: 0.75rem 1rem;
+      background: #f5f4f0;
+      border-radius: 8px;
+      font-size: 12px;
+      color: #888780;
+      line-height: 1.6;
+    }
+
+    .note strong { color: #5f5e5a; font-weight: 500; }
+  </style>
+</head>
+<body>
+<div class="card">
+  <h1>Monthly Contribution Calculator</h1>
+  <p class="subtitle">Compounding monthly at annual rate ÷ 12 per period.</p>
+
+  <div class="metrics">
+    <div class="metric">
+      <p class="metric-label">Final balance</p>
+      <p class="metric-value" id="m-final">$0</p>
+    </div>
+    <div class="metric">
+      <p class="metric-label">Total contributed</p>
+      <p class="metric-value" id="m-contrib">$0</p>
+    </div>
+    <div class="metric">
+      <p class="metric-label">Interest earned</p>
+      <p class="metric-value" id="m-interest">$0</p>
+    </div>
+  </div>
+
+  <div class="slider-group">
+    <div class="slider-header">
+      <span class="slider-label">Starting principal</span>
+      <span class="slider-value" id="principal-out">$10,000</span>
+    </div>
+    <input type="range" id="principal" min="0" max="100000" step="1000" value="10000">
+  </div>
+
+  <div class="slider-group">
+    <div class="slider-header">
+      <span class="slider-label">Monthly contribution</span>
+      <span class="slider-value" id="monthly-out">$500</span>
+    </div>
+    <input type="range" id="monthly" min="0" max="5000" step="50" value="500">
+  </div>
+
+  <div class="slider-group">
+    <div class="slider-header">
+      <span class="slider-label">Annual interest rate</span>
+      <span class="slider-value" id="rate-out">6.0%</span>
+    </div>
+    <input type="range" id="rate" min="1" max="20" step="0.5" value="6">
+  </div>
+
+  <div class="slider-group" style="margin-bottom: 1.5rem;">
+    <div class="slider-header">
+      <span class="slider-label">Time period</span>
+      <span class="slider-value" id="years-out">20 years</span>
+    </div>
+    <input type="range" id="years" min="1" max="40" step="1" value="20">
+  </div>
+
+  <div class="legend">
+    <span class="legend-item"><span class="legend-swatch" style="background:#3266ad;"></span>Interest</span>
+    <span class="legend-item"><span class="legend-swatch" style="background:#5DCAA5;"></span>Contributions</span>
+    <span class="legend-item"><span class="legend-swatch" style="background:#D3D1C7;"></span>Principal</span>
+  </div>
+
+  <div class="chart-wrapper">
+    <canvas id="mchart"></canvas>
+  </div>
+
+  <div class="note">
+    <strong>Compounding:</strong> Monthly (rate ÷ 12 per month). Effective annual rate at 6% = 6.168%.
+    <strong style="display:block; margin-top: 4px;">Formula:</strong> A = P(1 + r)^n + M × [(1 + r)^n − 1] / r, where r = annual rate ÷ 12, n = months.
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+  let chart;
+
+  function fmt(n) { return '$' + Math.round(n).toLocaleString(); }
+
+  function update() {
+    const P = parseInt(document.getElementById('principal').value);
+    const M = parseInt(document.getElementById('monthly').value);
+    const annualRate = parseFloat(document.getElementById('rate').value);
+    const r = annualRate / 100 / 12;
+    const Y = parseInt(document.getElementById('years').value);
+
+    document.getElementById('principal-out').textContent = fmt(P);
+    document.getElementById('monthly-out').textContent = fmt(M);
+    document.getElementById('rate-out').textContent = annualRate.toFixed(1) + '%';
+    document.getElementById('years-out').textContent = Y + ' year' + (Y === 1 ? '' : 's');
+
+    const labels = [], principalData = [], contribData = [], interestData = [];
+
+    for (let y = 0; y <= Y; y++) {
+      const n = y * 12;
+      labels.push(y === 0 ? 'Start' : 'Yr ' + y);
+      const balance = r > 0
+        ? P * Math.pow(1 + r, n) + M * (Math.pow(1 + r, n) - 1) / r
+        : P + M * n;
+      const totalMonthlyContrib = M * n;
+      const interestEarned = Math.max(0, balance - P - totalMonthlyContrib);
+      principalData.push(Math.round(P));
+      contribData.push(Math.round(totalMonthlyContrib));
+      interestData.push(Math.round(interestEarned));
+    }
+
+    const finalBalance = principalData[Y] + contribData[Y] + interestData[Y];
+    document.getElementById('m-final').textContent = fmt(finalBalance);
+    document.getElementById('m-contrib').textContent = fmt(P + contribData[Y]);
+    document.getElementById('m-interest').textContent = fmt(interestData[Y]);
+
+    if (chart) {
+      chart.data.labels = labels;
+      chart.data.datasets[0].data = interestData;
+      chart.data.datasets[1].data = contribData;
+      chart.data.datasets[2].data = principalData;
+      chart.update();
+    } else {
+      chart = new Chart(document.getElementById('mchart'), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            { label: 'Interest', data: interestData, backgroundColor: '#3266ad', stack: 'a' },
+            { label: 'Contributions', data: contribData, backgroundColor: '#5DCAA5', stack: 'a' },
+            { label: 'Principal', data: principalData, backgroundColor: '#D3D1C7', stack: 'a' }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: ctx => ' ' + ctx.dataset.label + ': ' + fmt(ctx.raw),
+                footer: items => ' Total: ' + fmt(items.reduce((s, i) => s + i.raw, 0))
+              }
+            }
+          },
+          scales: {
+            x: {
+              stacked: true,
+              grid: { display: false },
+              ticks: { maxTicksLimit: 11, font: { size: 11 }, color: '#888' }
+            },
+            y: {
+              stacked: true,
+              ticks: {
+                callback: v => '$' + (v >= 1000000 ? (v / 1000000).toFixed(1) + 'M' : v >= 1000 ? (v / 1000).toFixed(0) + 'k' : v),
+                font: { size: 11 },
+                color: '#888'
+              },
+              grid: { color: 'rgba(128,128,128,0.1)' }
+            }
+          }
+        }
+      });
+    }
+  }
+
+  ['principal', 'monthly', 'rate', 'years'].forEach(id =>
+    document.getElementById(id).addEventListener('input', update)
+  );
+
+  update();
+</script>
+</body>
+</html>
